@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La herencia de los Montalbán · Cluedo genético</title>
+<style>
+:root{
+  --wood:#1d1815; --wood2:#29211c; --wood3:#3a2f27; --line:#4b3d33;
+  --gold:#d6ae52; --gold2:#a9852f;
+  --paper:#f6efde; --paper2:#ece2c9; --ink:#2b2520; --muted:#6d6155;
+  --red:#b3261e; --green:#2e7d4f; --blue:#2c5d8a;
+  --carmesi:#b0203a; --oliva:#6b7a2a; --violeta:#6a3d9a; --turquesa:#1d969c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--wood);color:var(--paper);line-height:1.5}
+button{font:inherit;cursor:pointer}
+select,textarea,input{font:inherit}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;margin:0}
+
+/* ---------- Cabecera ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:linear-gradient(#2f2620,#211a16);border-bottom:2px solid var(--gold2);position:sticky;top:0;z-index:30}
+.top h1{font-size:1.25rem;color:var(--gold);letter-spacing:.5px}
+.top .sub{font-size:.8rem;color:#c9bba5}
+.top .spacer{flex:1}
+.hbtn{background:var(--wood3);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:.9rem}
+.hbtn:hover{border-color:var(--gold)}
+.hbtn.gold{background:var(--gold);color:#2b2108;border-color:var(--gold);font-weight:600}
+#nbToggle{display:none}
+
+/* ---------- Distribución ---------- */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 410px;gap:0;min-height:calc(100vh - 58px)}
+.map{background:var(--wood2);border-right:1px solid var(--line);padding:16px 12px}
+.map h2{font-size:.85rem;text-transform:uppercase;letter-spacing:2px;color:#bfae93;margin:0 0 10px 4px;font-family:inherit}
+.mansion{display:flex;flex-direction:column;gap:8px}
+.rtile{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--wood3);color:var(--paper)}
+.rtile .ic{font-size:1.5rem;width:34px;text-align:center}
+.rtile .nm{font-weight:600;display:block}
+.rtile .lw{font-size:.75rem;color:#c9bba5;display:block}
+.rtile.cur{border-color:var(--gold);box-shadow:0 0 0 2px rgba(214,174,82,.35) inset;background:#463829}
+.rtile.locked{opacity:.45;cursor:not-allowed}
+.rtile .st{margin-left:auto;font-size:1rem}
+.progress{margin-top:16px;padding:10px;border-radius:10px;background:#231c18;border:1px dashed var(--line);font-size:.85rem;color:#d8cab3}
+.progress .bar{height:8px;background:#3b3029;border-radius:5px;overflow:hidden;margin-top:6px}
+.progress .bar i{display:block;height:100%;background:var(--gold)}
+.teacher{margin-top:18px;font-size:.75rem;color:#9d8f7b}
+.teacher input{width:100%;margin-top:4px;padding:5px 7px;border-radius:6px;border:1px solid var(--line);background:#231c18;color:var(--paper)}
+
+main#room{padding:22px 26px 60px;overflow:auto}
+.room-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.room-head .big{font-size:2.4rem}
+.room-head h2{font-size:1.7rem;color:var(--gold)}
+.room-head .law{font-size:.9rem;color:#d3c4ab}
+
+/* ---------- Bloques de sala ---------- */
+.card{background:var(--paper);color:var(--ink);border-radius:12px;padding:18px 20px;margin:0 0 16px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card h3{font-size:1.1rem;margin-bottom:8px;color:#3d2e22}
+.card p{margin:.4em 0}
+.scene{background:linear-gradient(135deg,#33291f,#2a221c);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.speaker{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.speaker b{display:block}
+.speaker span{font-size:.8rem;color:#c9bba5}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-family:Georgia,serif;flex:none;border:2px solid rgba(255,255,255,.4)}
+.dialog p{background:#f3ead4;color:var(--ink);padding:10px 14px;border-radius:4px 14px 14px 14px;margin:8px 0;font-family:Georgia,serif;max-width:720px}
+.dialog p.alt{background:#e3eef0}
+.doc{background:#fbf6e7;color:var(--ink);border:1px solid #d9cba6;border-radius:4px;padding:18px 22px;font-family:"Courier New",Courier,monospace;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative}
+.doc h3{font-family:"Courier New",monospace;letter-spacing:1px;font-size:1rem;border-bottom:1px solid #cdbd95;padding-bottom:6px;margin-bottom:8px}
+.doc .stamp{position:absolute;right:18px;top:14px;border:3px solid var(--red);color:var(--red);padding:2px 8px;transform:rotate(-8deg);font-weight:700;letter-spacing:1px;font-size:.8rem}
+.doc table{border-collapse:collapse;margin-top:6px}
+.doc td,.doc th{border:1px solid #d3c49d;padding:4px 10px;text-align:left}
+.btn{background:var(--gold);color:#2b2108;border:none;border-radius:8px;padding:9px 16px;font-weight:600}
+.btn:hover{filter:brightness(1.07)}
+.btn.sec{background:#e3d7bb;color:var(--ink)}
+.btn.dark{background:var(--wood3);color:var(--paper);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.pred{border-left:6px solid var(--blue)}
+.pred textarea,.poe textarea,.card textarea{width:100%;min-height:70px;padding:8px 10px;border-radius:8px;border:1px solid #cbbd9b;background:#fffdf6;color:var(--ink);resize:vertical}
+.pred .saved{background:#e7eef6;border-radius:8px;padding:8px 12px;font-style:italic}
+.tool{border-left:6px solid var(--gold2)}
+.tool .hint{color:var(--muted);font-size:.92rem}
+.locked-note{background:#3a2f27;border:1px dashed var(--line);color:#d8cab3;padding:12px 16px;border-radius:10px;margin-bottom:16px}
+
+.q{margin:14px 0 4px}
+.qq{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opt{background:#fffdf6;border:2px solid #cbbd9b;border-radius:8px;padding:7px 12px;color:var(--ink);text-align:left}
+.opt:hover:not(:disabled){border-color:var(--gold2)}
+.opt.right{border-color:var(--green);background:#e2f2e7}
+.opt.wrong{border-color:var(--red);background:#f8e1df}
+.opt:disabled{cursor:default}
+.fb{padding:8px 12px;border-radius:8px;margin:6px 0;font-size:.95rem}
+.fb.good{background:#e2f2e7;color:#1d5435}
+.fb.bad{background:#f8e1df;color:#7d1b15}
+.fb.info{background:#e7eef6;color:#1f3f5e}
+
+/* Cruces */
+.cross{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
+.gam{display:flex;gap:6px;align-items:center;margin:4px 0}
+.gam .g{width:38px;height:38px;border-radius:50%;background:#f3e3b0;border:2px solid #c9a94f;display:grid;place-items:center;font-weight:700}
+.punnett{border-collapse:collapse}
+.punnett th,.punnett td{border:2px solid #cbbd9b;width:92px;height:60px;text-align:center;padding:4px}
+.punnett th{background:#efe4c6;font-size:.95rem}
+.punnett td{background:#fffdf6}
+.punnett .corner{background:transparent;border:none;font-size:.75rem;color:var(--muted)}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;margin-right:4px;border:1px solid #8a7a66}
+.dot.pig{background:#9b6a3e}.dot.alb{background:#fff}
+.summary{background:#efe4c6;border-radius:8px;padding:10px 14px;min-width:220px}
+.tried{font-size:.85rem;color:var(--muted);margin-top:8px}
+.sel{padding:5px 8px;border-radius:7px;border:1px solid #b9a77f;background:#fffdf6;color:var(--ink)}
+
+/* Simulador */
+.kids{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0;max-width:620px}
+.kid{width:22px;height:22px;border-radius:50%;font-size:.7rem;display:grid;place-items:center;font-weight:700;color:#fff}
+.kid.p{background:#c0392b}.kid.n{background:#7f8c8d}
+.bars{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;max-width:620px;margin-top:10px}
+.bars .lbl{font-size:.9rem}
+.bars .track{background:#e8dcbe;border-radius:6px;height:20px;position:relative;overflow:hidden}
+.bars .fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:.75rem;color:#fff;font-weight:600;white-space:nowrap}
+.fill.obs{background:var(--blue)} .fill.exp{background:var(--gold2)}
+.legend{font-size:.82rem;color:var(--muted);display:flex;gap:14px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* Laboratorio */
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed #cbbd9b;border-radius:10px;margin:8px 0;background:#fbf6e7}
+.chip{padding:7px 12px;border-radius:20px;background:#f3e3b0;border:2px solid #c9a94f;font-weight:700;cursor:grab;user-select:none;color:var(--ink)}
+.chip.sel{outline:3px solid var(--blue)}
+.slot{min-width:84px;height:44px;border:2px dashed #b9a77f;border-radius:10px;display:grid;place-items:center;background:#fffdf6;font-weight:700;cursor:pointer;color:var(--ink)}
+.slot.over{background:#e7eef6}
+.slot.bad{border-color:var(--red);background:#f8e1df}
+.slot.good{border-color:var(--green);border-style:solid;background:#e2f2e7}
+.labgrid{border-collapse:separate;border-spacing:6px;margin-top:8px}
+.labgrid td,.labgrid th{text-align:center}
+.cell{width:130px;height:62px;border-radius:10px;border:2px solid #cbbd9b;background:#efe4c6;cursor:pointer;font-size:.85rem;color:var(--ink)}
+.cell.rev{background:#fffdf6;cursor:default}
+.cell b{display:block}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:.78rem;font-weight:600}
+.tag.AB{background:#e6dcf3;color:#4d2d7a}.tag.B{background:#dbeaf7;color:#1d4a72}
+
+/* POE */
+.poe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.poe>div{background:#fffdf6;border:1px solid #d9cba6;border-radius:10px;padding:10px 12px}
+.poe h4{margin:0 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.next{margin-top:12px}
+
+/* Sospechosas en línea */
+.lineup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.mini{background:#fffdf6;border:1px solid #d9cba6;border-radius:10px;padding:10px;text-align:center;font-size:.86rem}
+.mini .avatar{margin:0 auto 6px}
+.traits{width:100%;border-collapse:collapse;margin-top:6px;font-size:.95rem}
+.traits th,.traits td{border-bottom:1px solid #d9cba6;padding:6px 8px;text-align:left}
+.traits th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+
+/* ---------- Cuaderno ---------- */
+aside#notebook{background:#1a1512;border-left:1px solid var(--line);padding:14px;overflow:auto;max-height:calc(100vh - 58px);position:sticky;top:58px}
+.nb{background:var(--paper);color:var(--ink);border-radius:6px 14px 14px 6px;min-height:calc(100% - 4px);box-shadow:0 8px 24px rgba(0,0,0,.5);position:relative;padding:14px 16px 20px 34px;
+  background-image:linear-gradient(90deg,transparent 22px,#e6a5a0 22px,#e6a5a0 24px,transparent 24px),repeating-linear-gradient(transparent,transparent 25px,#dfd3b6 25px,#dfd3b6 26px)}
+.nb h2{font-size:1.15rem;color:#3d2e22;margin-bottom:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 12px}
+.tab{border:1px solid #cbbd9b;background:#efe4c6;border-radius:8px 8px 0 0;padding:5px 10px;font-size:.85rem;color:var(--ink)}
+.tab.on{background:#fffdf6;border-bottom-color:#fffdf6;font-weight:700}
+.ev{background:#fffdf6;border:1px solid #d9cba6;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:.9rem}
+.ev b{color:#5a3c1f}
+.ev .pr{color:var(--blue);font-style:italic;font-size:.85rem}
+.empty{color:var(--muted);font-style:italic;font-size:.9rem}
+.scard{background:#fffdf6;border:1px solid #d9cba6;border-radius:10px;padding:10px 12px;margin:10px 0;position:relative;overflow:hidden}
+.scard .hd{display:flex;gap:10px;align-items:center}
+.scard .ph{font-size:.88rem;margin:6px 0}
+.scard .bio{font-size:.82rem;color:var(--muted);font-style:italic}
+.scard .geno{font-family:"Courier New",monospace;font-weight:700;background:#efe4c6;padding:2px 8px;border-radius:6px}
+.scard .ded{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:.85rem}
+.scard .ded select{padding:2px 4px;border-radius:5px;border:1px solid #b9a77f;background:#fff}
+.stampx{position:absolute;right:-6px;top:14px;transform:rotate(12deg);border:3px solid var(--red);color:var(--red);font-weight:800;padding:1px 10px;letter-spacing:1px;font-size:.8rem;background:rgba(255,255,255,.7)}
+.stampx.win{border-color:var(--green);color:var(--green)}
+.scard.out{opacity:.75}
+.scard.out .nmx{text-decoration:line-through}
+.reason{font-size:.82rem;color:var(--red);margin-top:4px}
+.pcard{background:#fffdf6;border:1px solid #d9cba6;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.88rem}
+.pcard .ok{color:var(--green);font-weight:700}
+.nb textarea{width:100%;min-height:220px;background:transparent;border:1px dashed #cbbd9b;border-radius:8px;padding:8px;line-height:26px;color:var(--ink)}
+
+/* ---------- Árbol ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,8,6,.75);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.modal.hidden{display:none}
+.mbox{background:var(--paper);color:var(--ink);border-radius:14px;max-width:880px;width:100%;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.mbox .mh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mbox .mh h2{flex:1;color:#3d2e22}
+.treewrap{overflow-x:auto;padding-bottom:6px}
+.tree{position:relative;width:760px;height:560px;margin:6px auto}
+.tree svg{position:absolute;inset:0}
+.tnode{position:absolute;width:165px;background:#fffdf6;border:2px solid #cbbd9b;border-radius:10px;padding:6px 8px;font-size:.78rem}
+.tnode .tn{font-weight:700;font-size:.86rem}
+.tnode .tr{color:var(--muted);font-size:.72rem}
+.tnode .tp{margin:3px 0 4px;font-size:.76rem}
+.tnode .gl{display:grid;grid-template-columns:62px 1fr;gap:2px 4px;align-items:center}
+.tnode select{padding:1px 2px;border-radius:5px;border:2px solid #b9a77f;background:#fff;font-size:.8rem;width:100%}
+.tnode select.err{border-color:var(--red);background:#fde5e3}
+.tnode select.okk{border-color:var(--green);background:#e2f2e7}
+.tnode.elena{border-color:var(--blue);background:#e7eef6;height:auto}
+.tmsg{font-size:.88rem;margin-top:6px}
+.tmsg li{color:var(--red)}
+
+/* Salón */
+.acc table{border-collapse:collapse;width:100%;font-size:.92rem}
+.acc td,.acc th{border-bottom:1px solid #d9cba6;padding:8px 6px;text-align:left;vertical-align:middle}
+.acc select{max-width:100%}
+.ending{text-align:center;padding:26px}
+.ending>h3{font-size:1.7rem;color:var(--green)}
+
+.carac h4{margin:14px 0 4px;font-family:Georgia,serif;font-size:1rem;color:#3d2e22}
+.carac ul{margin:4px 0;padding-left:20px}.carac li{margin:3px 0}
+.carac .traits{font-size:.9rem;margin-bottom:6px}
+.carac .tip{background:#efe4c6;border-radius:8px;padding:8px 12px;font-size:.9rem}
+.nb .carac{font-size:.88rem}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2520;color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:10px;z-index:90;box-shadow:0 8px 20px rgba(0,0,0,.5);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1200px){
+  .layout{grid-template-columns:210px minmax(0,1fr)}
+  #nbToggle{display:inline-block}
+  aside#notebook{position:fixed;right:0;top:58px;bottom:0;width:420px;max-width:94vw;transform:translateX(105%);transition:transform .25s;z-index:40;max-height:none}
+  aside#notebook.open{transform:none;box-shadow:-10px 0 30px rgba(0,0,0,.6)}
+}
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr}
+  .map{border-right:none;border-bottom:1px solid var(--line)}
+  .mansion{flex-direction:row;overflow-x:auto}
+  .rtile{min-width:150px}
+  .progress,.teacher{display:none}
+  main#room{padding:16px 12px 50px}
+  .lineup{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .poe{grid-template-columns:1fr}
+  .top .sub{display:none}
+}
+@media print{
+  .top,.map,main#room{display:none}
+  .layout{display:block}
+  aside#notebook{position:static;transform:none;max-height:none;width:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>🔍 La herencia de los Montalbán</h1>
+    <div class="sub">Un caso para resolver con las leyes de Mendel · Biología y Geología 4.º ESO</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="hbtn" onclick="openTree()">🌳 Árbol genealógico</button>
+  <button class="hbtn gold" id="nbToggle" onclick="toggleNb()">📓 Cuaderno</button>
+  <button class="hbtn" onclick="resetGame()" title="Borra el progreso">↺ Reiniciar</button>
+</header>
+
+<div class="layout">
+  <nav class="map" id="map"></nav>
+  <main id="room"></main>
+  <aside id="notebook"></aside>
+</div>
+
+<div class="modal hidden" id="treeModal" onclick="if(event.target===this)closeTree()">
+  <div class="mbox">
+    <div class="mh"><h2>🌳 Árbol genealógico editable</h2><button class="btn sec" onclick="closeTree()">Cerrar ✕</button></div>
+    <p style="margin:0 0 4px;font-size:.9rem">Asigna a cada persona el genotipo que deduzcas. Usa <b>_</b> cuando el segundo alelo no se pueda saber (por ejemplo, <b>A_</b>). El árbol marca en <span style="color:var(--red);font-weight:700">rojo</span> los genotipos que no encajan con el fenotipo o que son imposibles con los de sus padres o hijos.</p>
+    <div class="treewrap"><div class="tree" id="tree"></div></div>
+    <div class="row"><button class="btn" onclick="checkTree()">Comprobar mis deducciones</button></div>
+    <div class="tmsg" id="treeMsg"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   DATOS DEL CASO
+   ========================================================= */
+const ROOMS=[
+  {id:'vestibulo',  name:'Vestíbulo',  icon:'🚪', law:'Presentación del caso'},
+  {id:'biblioteca', name:'Biblioteca', icon:'📚', law:'1.ª ley · Uniformidad'},
+  {id:'despacho',   name:'Despacho',   icon:'🗄️', law:'2.ª ley · Segregación'},
+  {id:'laboratorio',name:'Laboratorio',icon:'🧪', law:'3.ª ley · Distribución independiente'},
+  {id:'salon',      name:'Salón',      icon:'🛋️', law:'Acusación final'}
+];
+
+const SUSPECTS=[
+  {id:'sofia',  name:'Sofía Carmesí',  color:'var(--carmesi)', alb:'Albina',     abo:'A', rh:'Rh+',
+   bio:'Se crió en un orfanato. Habla con calma y parece sincera.',
+   geno:{alb:'aa', abo:'Iᴬ_', rh:'D_'}},
+  {id:'martina',name:'Martina Oliva',  color:'var(--oliva)',   alb:'No albina', abo:'O', rh:'Rh+',
+   bio:'Muy segura de sí misma. Desde que llegó no deja de señalar a Clara.',
+   geno:{alb:'A_', abo:'ii', rh:'D_'}},
+  {id:'diana',  name:'Diana Violeta',  color:'var(--violeta)', alb:'No albina', abo:'A', rh:'Rh+',
+   bio:'Tranquila y observadora. Trae fotos de su infancia que no aclaran nada.',
+   geno:{alb:'A_', abo:'Iᴬ_', rh:'D_'}},
+  {id:'clara',  name:'Clara Turquesa', color:'var(--turquesa)',alb:'No albina', abo:'B', rh:'Rh−',
+   bio:'Nerviosa y esquiva. Todos la miran con desconfianza.',
+   geno:{alb:'A_', abo:'Iᴮ_', rh:'dd'}}
+];
+const SNAME=Object.fromEntries(SUSPECTS.map(s=>[s.id,s.name]));
+const DISCARD_REASON={
+  sofia:'Biblioteca · 1.ª ley: es albina y Elena no puede serlo (aa × AA → todos Aa).',
+  martina:'Laboratorio · 3.ª ley: es del grupo O; Elena solo puede ser AB o B.',
+  diana:'Laboratorio · 3.ª ley: es del grupo A; Elena solo puede ser AB o B.'
+};
+
+const PEOPLE={
+  ramiro: {name:'Ramiro (†)', rel:'Abuelo paterno', pheno:{alb:'N',abo:'O',rh:'+'},
+           exp:{alb:['Aa'],abo:['ii'],rh:['D_']},
+           why:'Grupo O siempre es ii. Es portador (Aa) porque tuvo un hijo albino.'},
+  elvira: {name:'Elvira (†)', rel:'Abuela paterna', pheno:{alb:'N',abo:'A',rh:'-'},
+           exp:{alb:['Aa'],abo:['Iᴬ_'],rh:['dd']},
+           why:'Rh− siempre es dd. Portadora (Aa) por el mismo motivo que Ramiro.'},
+  tomas:  {name:'Tomás', rel:'Abuelo materno', pheno:{alb:'N',abo:'AB',rh:'-'},
+           exp:{alb:['AA','A_'],abo:['IᴬIᴮ'],rh:['dd']},
+           why:'Fenotipos directos: AB es IᴬIᴮ (codominancia) y Rh− es dd.'},
+  carmen: {name:'Carmen', rel:'Abuela materna', pheno:{alb:'N',abo:'AB',rh:'+'},
+           exp:{alb:['AA','A_'],abo:['IᴬIᴮ'],rh:['D_']},
+           why:'Fenotipos directos: AB es IᴬIᴮ. Rh+ puede ser DD o Dd (D_).'},
+  alberto:{name:'Alberto (†)', rel:'Padre de Elena', pheno:{alb:'S',abo:'A',rh:'+'}, parents:['ramiro','elvira'],
+           exp:{alb:['aa'],abo:['Iᴬi'],rh:['Dd']},
+           why:'Albino → aa. Recibió i de su padre (grupo O) y d de su madre (Rh−).'},
+  lucia:  {name:'Lucía (†)', rel:'Madre de Elena', pheno:{alb:'N',abo:'B',rh:'+'}, parents:['tomas','carmen'],
+           exp:{alb:['AA'],abo:['IᴮIᴮ'],rh:['Dd']},
+           why:'No portadora según el análisis (AA). Con padres AB y grupo B solo pudo recibir Iᴮ de cada uno. Recibió d de su padre (Rh−).'}
+};
+const PHENO_TXT={alb:{N:'No albino/a',S:'Albino/a'},rh:{'+':'Rh+','-':'Rh−'}};
+
+const LOCI={
+  alb:{label:'Albinismo',opts:{'?':['AA','Aa','aa'],'AA':['AA'],'Aa':['Aa'],'aa':['aa'],'A_':['AA','Aa']}},
+  abo:{label:'Grupo',   opts:{'?':['AA','AO','BB','BO','AB','OO'],'IᴬIᴬ':['AA'],'Iᴬi':['AO'],'Iᴬ_':['AA','AO'],'IᴮIᴮ':['BB'],'Iᴮi':['BO'],'Iᴮ_':['BB','BO'],'IᴬIᴮ':['AB'],'ii':['OO']}},
+  rh: {label:'Rh',      opts:{'?':['DD','Dd','dd'],'DD':['DD'],'Dd':['Dd'],'D_':['DD','Dd'],'dd':['dd']}}
+};
+
+const NOTARY=[
+  'Buenas tardes. Soy Inés Robledo, notaria de la familia Montalbán. Procedo a leer el testamento de doña Elvira Montalbán.',
+  '«Dejo toda mi fortuna a mi única nieta, Elena, hija de mi hijo Alberto y de mi nuera Lucía.»',
+  'Elena desapareció recién nacida en 2001: hubo un intercambio de bebés en el hospital. Alberto y Lucía han fallecido y no queda ninguna muestra de ADN.',
+  'Solo conservamos los historiales médicos de la familia. Y hoy se han presentado cuatro jóvenes de 25 años… y las cuatro dicen ser Elena.',
+  'Detective: le entrego las fichas de las sospechosas y un cuaderno. Utilice solo las leyes de Mendel. Recorra la mansión, reúna pruebas y haga su acusación en el salón.'
+];
+
+const CHIPS=[
+  {t:'Iᴬ D',abo:'A',rh:'D'},{t:'Iᴬ d',abo:'A',rh:'d'},{t:'i D',abo:'O',rh:'D'},{t:'i d',abo:'O',rh:'d'},
+  {t:'Iᴮ D',abo:'B',rh:'D'},{t:'Iᴮ d',abo:'B',rh:'d'},
+  {t:'Iᴬ i',bad:true},{t:'D d',bad:true},{t:'Iᴬ Iᴮ',bad:true}
+];
+const CHIP_ORDER=[4,7,0,2,8,5,3,6,1];
+const LAB_CATS=['AB Rh+','AB Rh−','B Rh+','B Rh−','A Rh+','A Rh−','O Rh+','O Rh−'];
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const KEY='montalban_cluedo_v1';
+function initTree(){const t={};for(const p in PEOPLE)t[p]={alb:'?',abo:'?',rh:'?'};return t;}
+function fresh(){return{
+  room:0,unlocked:0,done:{},pred:{},expl:{},evidence:[],discarded:{},tree:initTree(),notes:'',sRev:{},nbTab:'pruebas',
+  vest:{line:0},
+  bib:{fa:'AA',mo:'AA',tries:[],real:false,ans:null},
+  desp:{q1:null,q2:null,fa:'DD',mo:'DD',last:null,ok:false,ans:null},
+  lab:{q1:null,q2:null,rows:[null,null,null,null],cols:[null,null],tried:false,checked:false,cells:[],sim:null,ans:null,ansMsg:null},
+  salon:{},solved:false
+};}
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){state=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+let selChip=null;
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function norm(g){return g.split('').sort().join('');}
+function phen(l,g){
+  if(l==='alb')return g.includes('A')?'N':'S';
+  if(l==='rh')return g.includes('D')?'+':'-';
+  const s=norm(g); if(s==='AB')return'AB'; if(g.includes('A'))return'A'; if(g.includes('B'))return'B'; return'O';
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),3200);}
+function avatar(s,size){const ini=s.name.split(' ').map(w=>w[0]).join('');return `<div class="avatar" style="background:${s.color};${size?`width:${size}px;height:${size}px`:''}">${ini}</div>`;}
+function pct(x){return Math.round(x*1000)/10;}
+
+/* =========================================================
+   RENDER GENERAL
+   ========================================================= */
+function render(){renderMap();renderRoom();renderNotebook();if(!$('#treeModal').classList.contains('hidden'))renderTree();save();}
+
+function renderMap(){
+  const nDone=ROOMS.filter(r=>state.done[r.id]).length;
+  $('#map').innerHTML=`<h2>Plano de la mansión</h2><div class="mansion">${ROOMS.map((r,i)=>{
+    const locked=i>state.unlocked, cur=i===state.room;
+    const st=state.done[r.id]?'✅':(locked?'🔒':'');
+    return `<button class="rtile ${cur?'cur':''} ${locked?'locked':''}" onclick="goRoom(${i})" ${locked?'title="Resuelve la sala anterior para entrar"':''}>
+      <span class="ic">${r.icon}</span><span><span class="nm">${i+1}. ${r.name}</span><span class="lw">${r.law}</span></span><span class="st">${st}</span></button>`;
+  }).join('')}</div>
+  <div class="progress">Salas resueltas: <b>${nDone}/5</b><br>Sospechosas descartadas: <b>${Object.keys(state.discarded).length}/3</b><div class="bar"><i style="width:${nDone*20}%"></i></div></div>
+  <div class="teacher">Modo docente (desbloquear salas):<input type="password" placeholder="Código" onkeydown="if(event.key==='Enter')teacher(this.value)"></div>`;
+}
+function teacher(v){if(v.trim().toUpperCase()==='MENDEL'){state.unlocked=4;render();toast('Modo docente: todas las salas desbloqueadas.');}else toast('Código incorrecto.');}
+function goRoom(i){if(i>state.unlocked){toast('Esa sala sigue cerrada: resuelve antes la anterior.');return;}state.room=i;render();$('#room').scrollTop=0;window.scrollTo(0,0);}
+
+function renderRoom(){
+  const r=ROOMS[state.room];
+  $('#room').innerHTML=`<div class="room-head"><span class="big">${r.icon}</span><div><h2>${state.room+1}. ${r.name}</h2><div class="law">${r.law}</div></div></div>`+ROOM_FN[r.id]();
+}
+
+/* ---------- Bloques comunes ---------- */
+function predBox(id,question){
+  if(state.pred[id])return `<div class="card pred"><h3>🔮 Tu predicción</h3><p style="font-size:.9rem;color:var(--muted)">${question}</p><div class="saved">${esc(state.pred[id])}</div></div>`;
+  return `<div class="card pred"><h3>🔮 Antes de experimentar: predice</h3><p>${question}</p>
+    <textarea id="pred_${id}" placeholder="Escribe aquí tu predicción…"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="savePred('${id}')">Guardar predicción y abrir la herramienta</button></div></div>`;
+}
+function savePred(id){
+  const v=$('#pred_'+id).value.trim();
+  if(v.length<5){toast('Escribe una predicción antes de usar la herramienta.');return;}
+  state.pred[id]=v;render();
+}
+function lockedTool(){return `<div class="locked-note">🔒 La herramienta de esta sala se abrirá cuando guardes tu predicción.</div>`;}
+function poe(id,obs){
+  const idx=ROOMS.findIndex(r=>r.id===id);
+  return `<div class="card"><h3>📝 Predecir · Observar · Explicar</h3><div class="poe">
+    <div><h4>Predije</h4>${esc(state.pred[id])}</div>
+    <div><h4>Observé</h4>${obs}</div>
+    <div><h4>Lo explico así</h4><textarea oninput="state.expl['${id}']=this.value;save();renderNotebook()" placeholder="¿Coincidió con tu predicción? ¿Por qué?">${esc(state.expl[id]||'')}</textarea></div>
+  </div>${idx<4?`<div class="next"><button class="btn" onclick="goRoom(${idx+1})">Ir a la siguiente sala: ${ROOMS[idx+1].name} ▸</button></div>`:''}</div>`;
+}
+function mcq(room,key,q,opts,correct,fb){
+  const ans=state[room][key], ok=ans===correct;
+  return `<div class="q"><p class="qq">${q}</p><div class="opts">${opts.map(o=>
+    `<button class="opt ${ans===o.v?(o.v===correct?'right':'wrong'):''}" ${ok?'disabled':''} onclick="answer('${room}','${key}','${o.v}')">${o.t}</button>`).join('')}</div>
+    ${ans?`<div class="fb ${ok?'good':'bad'}">${fb[ans]||''}</div>`:''}</div>`;
+}
+function answer(room,key,v){state[room][key]=v;checkProgress();render();}
+function setSel(room,key,v){
+  state[room][key]=v;
+  if(room==='bib'){
+    const c=state.bib.fa+' × '+state.bib.mo;
+    if(!state.bib.tries.includes(c))state.bib.tries.push(c);
+    if(state.bib.fa==='aa'&&state.bib.mo==='AA')state.bib.real=true;
+  }
+  render();
+}
+function selG(room,key,opts){return `<select class="sel" onchange="setSel('${room}','${key}',this.value)">${opts.map(o=>`<option ${state[room][key]===o?'selected':''}>${o}</option>`).join('')}</select>`;}
+
+function completeRoom(idx,evText,discards){
+  const id=ROOMS[idx].id;
+  if(state.done[id])return;
+  state.done[id]=true;
+  state.evidence.push({room:ROOMS[idx].name,text:evText});
+  (discards||[]).forEach(s=>state.discarded[s]=DISCARD_REASON[s]);
+  state.unlocked=Math.max(state.unlocked,Math.min(4,idx+1));
+  toast('🔎 Nueva prueba anotada en el cuaderno del detective.');
+}
+
+function checkProgress(){
+  const b=state.bib;
+  if(b.real&&b.ans==='sofia')completeRoom(1,'1.ª ley (uniformidad): Alberto aa × Lucía AA → el 100 % de los hijos son Aa, ninguno albino. Elena NO puede ser albina → se descarta a Sofía Carmesí.',['sofia']);
+  const d=state.desp;
+  if(d.q1==='Dd'&&d.q2==='Dd'&&d.ok&&d.ans==='b')completeRoom(2,'2.ª ley (segregación): Alberto es Dd (madre Rh−) y Lucía es Dd (padre Rh−). Cada uno transmite un solo alelo: Dd × Dd → Rh− con probabilidad 1/4. La acusación de Martina es falsa: poco probable no es imposible. Nadie queda descartada.',[]);
+}
+
+/* =========================================================
+   SALA 1 · VESTÍBULO
+   ========================================================= */
+function rVestibulo(){
+  const n=state.vest.line;
+  let h=`<div class="scene"><div class="speaker"><div class="avatar" style="background:#5b4a3c">IR</div><div><b>Inés Robledo</b><span>Notaria de la familia</span></div></div>
+    <div class="dialog">${NOTARY.slice(0,n+1).map(x=>`<p>${x}</p>`).join('')}</div>
+    ${n<NOTARY.length-1?`<button class="btn" onclick="state.vest.line++;render()">Continuar ▸</button>`:''}</div>`;
+  if(n<NOTARY.length-1)return h;
+  h+=`<div class="card"><h3>🧬 Los caracteres del caso</h3>
+    <table class="traits"><tr><th>Carácter</th><th>Alelos</th><th>Herencia</th></tr>
+    <tr><td>Albinismo</td><td>A (pigmentación normal) &gt; a (albinismo)</td><td>Autosómica recesiva</td></tr>
+    <tr><td>Factor Rh</td><td>D (Rh+) &gt; d (Rh−)</td><td>Dominancia completa</td></tr>
+    <tr><td>Grupo sanguíneo ABO</td><td>Iᴬ = Iᴮ &gt; i</td><td>Alelos múltiples y codominancia</td></tr></table>
+    <details style="margin-top:10px" open><summary style="cursor:pointer;font-weight:600">¿Cómo se heredan estos alelos?</summary>${caracteresHTML()}</details>
+    <p style="font-size:.88rem;color:var(--muted)">📓 Tienes este resumen siempre a mano en la pestaña «Caracteres» de tu cuaderno.</p></div>
+    <div class="card"><h3>🕵️ Las cuatro sospechosas</h3><p style="font-size:.9rem;color:var(--muted)">Sus fichas completas están en tu cuaderno (pestaña «Sospechosas»).</p>
+    <div class="lineup">${SUSPECTS.map(s=>`<div class="mini">${avatar(s)}<b>${s.name}</b><br>${s.alb} · ${s.abo} · ${s.rh}</div>`).join('')}</div></div>`;
+  h+=predBox('vestibulo','Antes de investigar: ¿quién crees que es Elena? ¿En qué te basas?');
+  if(!state.pred.vestibulo)return h+lockedTool();
+  const t=state.tree;
+  const tasks=[['Grupo sanguíneo de Ramiro (grupo O)',t.ramiro.abo==='ii'],['Factor Rh de Elvira (Rh−)',t.elvira.rh==='dd'],['Albinismo de Alberto (albino)',t.alberto.alb==='aa']];
+  h+=`<div class="card tool"><h3>🌳 Herramienta: árbol genealógico editable</h3>
+    <p>Este árbol te acompañará en todas las salas. Empieza por lo más fácil: los <b>fenotipos recesivos</b> te dicen directamente el genotipo. Asigna en el árbol:</p>
+    <ul>${tasks.map(x=>`<li>${x[0]} ${x[1]?'<span style="color:var(--green);font-weight:700">✓</span>':''}</li>`).join('')}</ul>
+    <div class="row"><button class="btn" onclick="openTree()">Abrir el árbol</button><button class="btn sec" onclick="checkVest()">Comprobar</button></div></div>`;
+  if(state.done.vestibulo)h+=poe('vestibulo','Un fenotipo recesivo (albino, grupo O, Rh−) solo aparece en homocigosis: Ramiro es ii, Elvira es dd y Alberto es aa. De los dominantes solo sabemos un alelo (A_, D_…).');
+  return h;
+}
+function checkVest(){
+  const t=state.tree;
+  if(t.ramiro.abo==='ii'&&t.elvira.rh==='dd'&&t.alberto.alb==='aa'){
+    completeRoom(0,'Caracteres: albinismo (A > a), Rh (D > d), ABO (Iᴬ = Iᴮ > i). Fenotipo recesivo ⇒ genotipo homocigoto: Ramiro ii, Elvira dd, Alberto aa. Ninguna sospechosa descartada todavía.',[]);
+    render();
+  } else toast('Aún no: revisa en el árbol los tres genotipos indicados.');
+}
+
+/* =========================================================
+   SALA 2 · BIBLIOTECA (1.ª ley)
+   ========================================================= */
+function crossView(fa,mo){
+  const g1=[fa[0],fa[1]],g2=[mo[0],mo[1]];
+  const cells=[];g1.forEach(a=>g2.forEach(b=>cells.push(norm(a+b))));
+  const cnt={};cells.forEach(c=>cnt[c]=(cnt[c]||0)+1);
+  const alb=cells.filter(c=>c==='aa').length;
+  const dot=g=>`<span class="dot ${g==='aa'?'alb':'pig'}"></span>`;
+  return `<div class="cross">
+    <div><b>Gametos de Alberto</b><div class="gam">${g1.map(x=>`<span class="g">${x}</span>`).join('')}</div>
+         <b>Gametos de Lucía</b><div class="gam">${g2.map(x=>`<span class="g">${x}</span>`).join('')}</div></div>
+    <table class="punnett"><tr><th class="corner">♂ \\ ♀</th>${g2.map(x=>`<th>${x}</th>`).join('')}</tr>
+      ${g1.map(a=>`<tr><th>${a}</th>${g2.map(b=>{const g=norm(a+b);return `<td>${dot(g)}<b>${g}</b><br><small>${g==='aa'?'albino':'no albino'}</small></td>`}).join('')}</tr>`).join('')}</table>
+    <div class="summary"><b>Descendencia posible</b><br>${Object.entries(cnt).map(([g,c])=>`${g}: ${c}/4`).join(' · ')}<br>
+      ${dot('AA')} No albinos: <b>${pct((4-alb)/4)} %</b><br>${dot('aa')} Albinos: <b>${pct(alb/4)} %</b></div></div>`;
+}
+function rBiblioteca(){
+  let h=`<div class="doc"><span class="stamp">CONFIDENCIAL</span><h3>INFORME DE CONSEJO GENÉTICO · Hospital Provincial · 2001</h3>
+    <p>Pacientes: Alberto Montalbán (albino) y Lucía Montalbán.</p>
+    <p>Motivo de la consulta: la pareja espera su primer bebé. Como el padre es albino, desean saber si su hijo o hija podría heredar el albinismo.</p>
+    <p>Prueba realizada a Lucía: análisis del gen del albinismo.</p>
+    <p><b>Resultado: NO PORTADORA del alelo del albinismo.</b></p></div>`;
+  h+=predBox('biblioteca','Alberto era albino y Lucía no era portadora. ¿Cómo crees que serán sus hijos para el albinismo? ¿Podría Elena ser albina?');
+  if(!state.pred.biblioteca)return h+lockedTool();
+  const b=state.bib;
+  h+=`<div class="card tool"><h3>⚗️ Herramienta: mesa de cruces</h3>
+    <p class="hint">Elige el genotipo de cada progenitor para el albinismo y observa cómo se forman los gametos y la descendencia. Pon los genotipos reales de Alberto y Lucía… y prueba también «¿qué pasaría si Lucía fuera Aa?».</p>
+    <div class="row">Alberto: ${selG('bib','fa',['AA','Aa','aa'])} <b>×</b> Lucía: ${selG('bib','mo',['AA','Aa','aa'])}</div>
+    ${crossView(b.fa,b.mo)}
+    <div class="tried">Cruces probados: ${b.tries.length?b.tries.join(' · '):'ninguno todavía'}</div>
+    ${b.real?'':'<div class="fb info" style="margin-top:10px">Para obtener la prueba necesitas cruzar los genotipos <b>reales</b> de Alberto y Lucía.</div>'}</div>`;
+  if(b.real){
+    h+=`<div class="card">${mcq('bib','ans','Con el cruce real, ¿qué sospechosa queda descartada?',
+      SUSPECTS.map(s=>({v:s.id,t:`${s.name} (${s.alb.toLowerCase()})`})),'sofia',
+      {sofia:'¡Exacto! aa × AA solo produce hijos Aa: ninguno puede ser albino. Sofía es albina, así que no puede ser Elena.',
+       martina:'Martina no es albina, así que esta prueba no la descarta. Busca a la sospechosa cuyo fenotipo es imposible en el cruce.',
+       diana:'Diana no es albina: es compatible con este cruce. ¿Quién tiene un fenotipo que nunca aparece en la tabla?',
+       clara:'Clara no es albina: es compatible con este cruce. ¿Quién tiene un fenotipo que nunca aparece en la tabla?'})}</div>`;
+  }
+  if(state.done.biblioteca)h+=poe('biblioteca','aa × AA: todos los gametos de Alberto llevan a y todos los de Lucía llevan A, así que el 100 % de los hijos son Aa (uniformidad). Si Lucía hubiera sido Aa, saldría un 50 % de albinos.');
+  return h;
+}
+
+/* =========================================================
+   SALA 3 · DESPACHO (2.ª ley)
+   ========================================================= */
+function rDespacho(){
+  let h=`<div class="doc"><h3>FICHAS MÉDICAS · FACTOR Rh</h3><table>
+    <tr><th>Persona</th><th>Parentesco</th><th>Rh</th></tr>
+    <tr><td>Ramiro</td><td>Abuelo paterno</td><td>Rh+</td></tr><tr><td>Elvira</td><td>Abuela paterna</td><td>Rh−</td></tr>
+    <tr><td>Tomás</td><td>Abuelo materno</td><td>Rh−</td></tr><tr><td>Carmen</td><td>Abuela materna</td><td>Rh+</td></tr>
+    <tr><td>Alberto</td><td>Padre de Elena</td><td>Rh+</td></tr><tr><td>Lucía</td><td>Madre de Elena</td><td>Rh+</td></tr></table></div>
+    <div class="scene">
+      <div class="speaker">${avatar(SUSPECTS[1])}<div><b>Martina Oliva</b><span>Sospechosa</span></div></div>
+      <div class="dialog"><p>«¡Lo sabía! Clara es Rh− y sus supuestos padres eran los dos Rh+. ¡Es <b>imposible</b> que sea Elena! Deberían echarla de la mansión ahora mismo.»</p></div>
+      <div class="speaker">${avatar(SUSPECTS[3])}<div><b>Clara Turquesa</b><span>Sospechosa</span></div></div>
+      <div class="dialog"><p class="alt">«Yo… no sé qué decir. Solo sé que soy Rh−.»</p></div></div>`;
+  h+=predBox('despacho','¿Puede una pareja en la que los dos son Rh+ tener una hija Rh−? ¿Tiene razón Martina?');
+  if(!state.pred.despacho)return h+lockedTool();
+  const d=state.desp;
+  h+=`<div class="card"><h3>🧠 Primero, deduce los genotipos</h3>
+    ${mcq('desp','q1','Alberto es Rh+ y su madre, Elvira, es Rh− (dd). ¿Qué genotipo tiene Alberto para el Rh?',[{v:'DD',t:'DD'},{v:'Dd',t:'Dd'},{v:'dd',t:'dd'}],'Dd',
+      {DD:'No: Elvira es dd y solo puede darle d. Alberto tiene que llevar un alelo d.',Dd:'¡Correcto! Es Rh+ (tiene D), pero recibió d de su madre.',dd:'No: si fuera dd sería Rh−, y Alberto es Rh+.'})}
+    ${d.q1==='Dd'?mcq('desp','q2','Lucía es Rh+ y su padre, Tomás, es Rh− (dd). ¿Qué genotipo tiene Lucía para el Rh?',[{v:'DD',t:'DD'},{v:'Dd',t:'Dd'},{v:'dd',t:'dd'}],'Dd',
+      {DD:'No: Tomás es dd y solo puede darle d.',Dd:'¡Correcto! Lucía también es heterocigota.',dd:'No: si fuera dd sería Rh−, y Lucía es Rh+.'}):''}</div>`;
+  if(!(d.q1==='Dd'&&d.q2==='Dd'))return h;
+  h+=`<div class="card tool"><h3>👨‍👩‍👧 Herramienta: simulador de familias</h3>
+    <p class="hint">Elige los genotipos de los padres: la tabla de Punnett muestra lo esperado. Después genera hijos al azar y compara lo observado con lo esperado. Para obtener la prueba, simula al menos 100 hijos de una pareja como Alberto y Lucía.</p>
+    <div class="row">Padre: ${selG('desp','fa',['DD','Dd','dd'])} <b>×</b> Madre: ${selG('desp','mo',['DD','Dd','dd'])}
+    </div>
+    ${rhPunnett(d.fa,d.mo)}
+    <div class="row" style="margin-top:12px"><span>Generar familias al azar:</span>${[1,10,100,1000].map(n=>`<button class="btn sec" onclick="simRh(${n})">${n} ${n===1?'hijo':'hijos'}</button>`).join('')}</div>
+    ${d.last?simView(d.last):'<p class="empty" style="margin-top:10px">Pulsa un botón para generar descendientes.</p>'}</div>`;
+  if(d.ok){
+    h+=`<div class="card">${mcq('desp','ans','Martina dice que es imposible que Clara (Rh−) sea hija de Alberto y Lucía. ¿Qué concluyes?',
+      [{v:'a',t:'Tiene razón: Clara queda descartada'},{v:'b',t:'Es poco probable (1/4), pero posible: nadie queda descartada'},{v:'c',t:'Ser Rh− demuestra que Clara es Elena'}],'b',
+      {a:'Revisa la simulación: con Dd × Dd salen hijos Rh−. Poco probable no es lo mismo que imposible.',
+       b:'¡Bien razonado! Cada progenitor transmite un solo alelo de cada par (segregación). Dd × Dd da dd con probabilidad 1/4. La acusación de Martina es falsa.',
+       c:'Cuidado: muchas personas son Rh−. Ser Rh− hace a Clara compatible, pero no demuestra nada por sí solo.'})}</div>`;
+  }
+  if(state.done.despacho)h+=poe('despacho',`Con Dd × Dd salieron hijos Rh− en torno al 25 % (esperado: 1/4). Una pareja Rh+ puede tener una hija Rh− si ambos son heterocigotos.`);
+  return h;
+}
+
+function rhPunnett(fa,mo){
+  const g1=[fa[0],fa[1]],g2=[mo[0],mo[1]];let neg=0;
+  const rows=g1.map(a=>`<tr><th>${a}</th>${g2.map(b=>{const g=norm(a+b);const p=g.includes('D')?'Rh+':'Rh−';if(p==='Rh−')neg++;return `<td><span class="kid ${p==='Rh+'?'p':'n'}" style="display:inline-grid;vertical-align:middle;margin-right:4px">${p==='Rh+'?'+':'−'}</span><b>${g}</b><br><small>${p}</small></td>`}).join('')}</tr>`).join('');
+  return `<div class="cross"><div><b>Tabla de Punnett</b><table class="punnett" style="margin-top:4px"><tr><th class="corner">Padre \\ Madre</th>${g2.map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div>
+    <div class="summary"><b>Lo que predice la tabla</b><br>Cada progenitor da <b>un solo alelo</b> a cada hijo.<br>Rh+: <b>${4-neg}/4</b> (${pct((4-neg)/4)} %)<br>Rh−: <b>${neg}/4</b> (${pct(neg/4)} %)<br><small>Ahora comprueba si la simulación se parece a lo esperado.</small></div></div>`;
+}
+function simRh(n){
+  const d=state.desp, fa=d.fa, mo=d.mo;
+  let neg=0;const kids=[];
+  for(let i=0;i<n;i++){const g=fa[Math.random()*2|0]+mo[Math.random()*2|0];const p=g.includes('D')?'+':'-';if(p==='-')neg++;if(kids.length<80)kids.push(p);}
+  let e=0;[fa[0],fa[1]].forEach(a=>[mo[0],mo[1]].forEach(b=>{if(!(a+b).includes('D'))e++;}));
+  d.last={fa,mo,n,neg,kids,exp:e/4};
+  if(fa==='Dd'&&mo==='Dd'&&n>=100&&neg>0)d.ok=true;
+  checkProgress();render();
+}
+function simView(L){
+  const pos=L.n-L.neg;
+  const bar=(lab,o,e)=>`<div class="lbl">${lab}</div><div><div class="track"><div class="fill obs" style="width:${Math.max(o,0.5)}%">${o} %</div></div><div class="track" style="margin-top:3px"><div class="fill exp" style="width:${Math.max(e,0.5)}%">${e} %</div></div></div>`;
+  return `<p style="margin-top:12px"><b>${L.fa} × ${L.mo}</b> · ${L.n} ${L.n===1?'hijo generado':'hijos generados'}: <b>${pos}</b> Rh+ y <b>${L.neg}</b> Rh−.</p>
+    <div class="kids">${L.kids.map(k=>`<span class="kid ${k==='+'?'p':'n'}">${k==='+'?'+':'−'}</span>`).join('')}${L.n>80?'<span style="font-size:.8rem;color:var(--muted);align-self:center">… (se muestran 80)</span>':''}</div>
+    <div class="bars">${bar('Rh+',pct(pos/L.n),pct(1-L.exp))}${bar('Rh−',pct(L.neg/L.n),pct(L.exp))}</div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Observado</span><span><i style="background:var(--gold2)"></i>Esperado</span></div>`;
+}
+
+/* =========================================================
+   SALA 4 · LABORATORIO (3.ª ley)
+   ========================================================= */
+function rLaboratorio(){
+  let h=`<div class="doc"><h3>LABORATORIO · GRUPOS SANGUÍNEOS DE LA FAMILIA</h3><table>
+    <tr><th>Persona</th><th>Grupo</th><th>Rh</th></tr>
+    <tr><td>Ramiro (abuelo paterno)</td><td>O</td><td>Rh+</td></tr><tr><td>Elvira (abuela paterna)</td><td>A</td><td>Rh−</td></tr>
+    <tr><td>Tomás (abuelo materno)</td><td>AB</td><td>Rh−</td></tr><tr><td>Carmen (abuela materna)</td><td>AB</td><td>Rh+</td></tr>
+    <tr><td>Alberto (padre)</td><td>A</td><td>Rh+</td></tr><tr><td>Lucía (madre)</td><td>B</td><td>Rh+</td></tr></table></div>`;
+  h+=predBox('laboratorio','Alberto era A Rh+ y Lucía B Rh+. ¿Qué grupos sanguíneos y Rh crees que podría tener su hija? ¿Hay alguno imposible?');
+  if(!state.pred.laboratorio)return h+lockedTool();
+  const L=state.lab;
+  h+=`<div class="card"><h3>🧠 Deduce el grupo sanguíneo de los padres</h3>
+    ${mcq('lab','q1','Alberto es del grupo A y su padre, Ramiro, es del grupo O (ii). ¿Genotipo de Alberto?',[{v:'IᴬIᴬ',t:'IᴬIᴬ'},{v:'Iᴬi',t:'Iᴬi'},{v:'ii',t:'ii'}],'Iᴬi',
+      {'IᴬIᴬ':'No: Ramiro es ii y solo pudo darle i.','Iᴬi':'¡Correcto! Iᴬ es dominante sobre i: Alberto es A, pero lleva el alelo i de su padre.','ii':'No: ii es grupo O, y Alberto es A.'})}
+    ${L.q1==='Iᴬi'?mcq('lab','q2','Lucía es del grupo B y sus padres, Tomás y Carmen, son AB (IᴬIᴮ). ¿Genotipo de Lucía?',[{v:'IᴮIᴮ',t:'IᴮIᴮ'},{v:'Iᴮi',t:'Iᴮi'},{v:'IᴬIᴮ',t:'IᴬIᴮ'}],'IᴮIᴮ',
+      {'IᴮIᴮ':'¡Correcto! Sus padres no tienen alelo i: para ser B tuvo que recibir Iᴮ de cada uno.','Iᴮi':'No: ni Tomás ni Carmen tienen el alelo i. ¿De dónde lo habría sacado?','IᴬIᴮ':'No: IᴬIᴮ es grupo AB (codominancia), y Lucía es B.'}):''}</div>`;
+  if(!(L.q1==='Iᴬi'&&L.q2==='IᴮIᴮ'))return h;
+
+  // Tabla de Punnett con arrastre
+  const used=[...L.rows,...L.cols].filter(x=>x!==null);
+  const pool=CHIP_ORDER.filter(i=>!used.includes(i));
+  const slotCls=(type,i)=>{const v=type==='r'?L.rows[i]:L.cols[i];if(!L.tried||v===null)return'';const good=type==='r'?(v<=3):(v===4||v===5);return good?'good':'bad';};
+  const slot=(type,i)=>{const v=type==='r'?L.rows[i]:L.cols[i];return `<div class="slot ${slotCls(type,i)}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropChip(event,'${type}',${i})" onclick="slotClick('${type}',${i})">${v===null?'<span style="color:#b9a77f;font-weight:400">suelta aquí</span>':CHIPS[v].t}</div>`;};
+  h+=`<div class="card tool"><h3>🧫 Herramienta: tabla de Punnett 4 × 2</h3>
+    <p class="hint">Alberto es <b>Iᴬi Dd</b> y Lucía <b>IᴮIᴮ Dd</b>. Cada gameto lleva <b>un alelo de cada gen</b>, y los dos genes se reparten de forma independiente. Arrastra los gametos correctos a la tabla (o toca un gameto y después una casilla). ¡Hay gametos trampa!</p>
+    <div class="pool" ondragover="event.preventDefault()" ondrop="dropPool(event)">${pool.map(i=>`<span class="chip ${selChip===i?'sel':''}" draggable="${L.checked?'false':'true'}" ondragstart="event.dataTransfer.setData('text/plain','${i}')" onclick="pickChip(${i})">${CHIPS[i].t}</span>`).join('')||'<span class="empty">Todos los gametos están colocados.</span>'}</div>
+    <table class="labgrid"><tr><th style="font-size:.8rem;color:var(--muted)">♂ Alberto \\ ♀ Lucía</th><th>${slot('c',0)}</th><th>${slot('c',1)}</th></tr>
+    ${[0,1,2,3].map(r=>`<tr><th>${slot('r',r)}</th>${[0,1].map(c=>cellHTML(r,c)).join('')}</tr>`).join('')}</table>
+    ${L.checked?'':`<div class="row" style="margin-top:10px"><button class="btn" onclick="checkGametes()">Comprobar gametos</button></div>`}
+    ${L.tried&&!L.checked?'<div class="fb bad">Hay gametos mal colocados (en rojo) o casillas vacías. Recuerda: Alberto forma 4 tipos de gametos y Lucía solo 2.</div>':''}
+    ${L.checked&&L.cells.length<8?'<div class="fb info">¡Gametos correctos! Ahora pulsa cada casilla para «fecundar» y ver el hijo que resulta.</div>':''}
+  </div>`;
+  if(L.checked&&L.cells.length===8){
+    h+=`<div class="card tool"><h3>🎲 Simula 100 hijos de Alberto y Lucía</h3>
+      <div class="row"><button class="btn" onclick="simLab()">${L.sim?'Simular otros 100':'Simular 100 hijos'}</button></div>
+      ${L.sim?labSimView(L.sim):''}</div>`;
+  }
+  if(L.sim){
+    const options=SUSPECTS.filter(s=>s.id!=='sofia');
+    h+=`<div class="card"><h3>❓ ¿A quién descarta esta prueba?</h3><p>Marca todas las sospechosas cuyo grupo y Rh <b>nunca</b> salen en los hijos de Alberto y Lucía. <span style="color:var(--muted)">(Sofía ya fue descartada en la biblioteca.)</span></p>
+      <div class="opts">${options.map(s=>`<label class="opt" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lc_${s.id}" ${state.done.laboratorio&&(s.id!=='clara')?'checked disabled':''} ${state.done.laboratorio?'disabled':''}> ${s.name} (${s.abo} ${s.rh})</label>`).join('')}</div>
+      ${state.done.laboratorio?'':'<button class="btn" onclick="labAnswer()">Confirmar descartes</button>'}
+      ${L.ansMsg?`<div class="fb ${L.ansMsg[0]}">${L.ansMsg[1]}</div>`:''}</div>`;
+  }
+  if(state.done.laboratorio)h+=poe('laboratorio','La hija solo puede ser AB Rh+ (3/8), AB Rh− (1/8), B Rh+ (3/8) o B Rh− (1/8). Nunca sale A ni O, porque Lucía siempre transmite Iᴮ. Los dos genes se combinan de forma independiente.');
+  return h;
+}
+function cellHTML(r,c){
+  const L=state.lab;
+  if(!L.checked)return `<td><div class="cell" style="cursor:default;opacity:.5"></div></td>`;
+  const key=r+'-'+c;
+  if(!L.cells.includes(key))return `<td><button class="cell" onclick="revealCell('${key}')">❔ fecundar</button></td>`;
+  const a=CHIPS[L.rows[r]],b=CHIPS[L.cols[c]];
+  const abo=norm(a.abo+b.abo), rh=norm(a.rh+b.rh);
+  const aboTxt={AB:'IᴬIᴮ',BO:'Iᴮi'}[abo]; const grp=phen('abo',abo); const rhTxt=rh.includes('D')?'Rh+':'Rh−';
+  return `<td><div class="cell rev"><b>${aboTxt} ${rh}</b><span class="tag ${grp}">${grp} ${rhTxt}</span></div></td>`;
+}
+function pickChip(i){if(state.lab.checked)return;selChip=(selChip===i?null:i);renderRoom();}
+function placeChip(type,idx,chip){
+  const L=state.lab;if(L.checked)return;
+  L.rows=L.rows.map(v=>v===chip?null:v);L.cols=L.cols.map(v=>v===chip?null:v);
+  if(type==='r')L.rows[idx]=chip;else L.cols[idx]=chip;
+  L.tried=false;selChip=null;render();
+}
+function dropChip(e,type,idx){e.preventDefault();const id=parseInt(e.dataTransfer.getData('text/plain'));if(!isNaN(id))placeChip(type,idx,id);}
+function dropPool(e){e.preventDefault();const id=parseInt(e.dataTransfer.getData('text/plain'));const L=state.lab;if(isNaN(id)||L.checked)return;L.rows=L.rows.map(v=>v===id?null:v);L.cols=L.cols.map(v=>v===id?null:v);L.tried=false;render();}
+function slotClick(type,idx){
+  const L=state.lab;if(L.checked)return;
+  if(selChip!==null){placeChip(type,idx,selChip);return;}
+  if(type==='r')L.rows[idx]=null;else L.cols[idx]=null;L.tried=false;render();
+}
+function checkGametes(){
+  const L=state.lab;L.tried=true;
+  const ok=L.rows.every(v=>v!==null&&v<=3)&&L.cols.every(v=>v===4||v===5);
+  if(ok){L.checked=true;toast('¡Gametos correctos!');}
+  render();
+}
+function revealCell(k){const L=state.lab;if(!L.cells.includes(k))L.cells.push(k);render();}
+function simLab(){
+  const counts=Object.fromEntries(LAB_CATS.map(c=>[c,0]));
+  for(let i=0;i<100;i++){
+    const a=CHIPS[Math.random()*4|0], b=CHIPS[4+(Math.random()*2|0)];
+    const k=phen('abo',a.abo+b.abo)+' '+((a.rh+b.rh).includes('D')?'Rh+':'Rh−');counts[k]++;
+  }
+  state.lab.sim=counts;render();
+}
+function labSimView(c){
+  const exp={'AB Rh+':37.5,'AB Rh−':12.5,'B Rh+':37.5,'B Rh−':12.5};
+  return `<div class="bars" style="grid-template-columns:90px 1fr">${LAB_CATS.map(k=>{
+    const o=c[k], e=exp[k]||0;
+    return `<div class="lbl">${k}</div><div><div class="track"><div class="fill obs" style="width:${Math.max(o,0.5)}%">${o}</div></div>
+      <div class="track" style="margin-top:3px"><div class="fill exp" style="width:${Math.max(e,0.5)}%">${e} %</div></div>${o===0&&e===0?'<small style="color:var(--red);font-weight:600">nunca sale</small>':''}</div>`;}).join('')}</div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Observado (de 100)</span><span><i style="background:var(--gold2)"></i>Esperado (%)</span></div>`;
+}
+function labAnswer(){
+  const sel=['martina','diana','clara'].filter(id=>$('#lc_'+id).checked);
+  const L=state.lab;
+  if(sel.includes('clara'))L.ansMsg=['bad','Clara es B Rh−: ese fenotipo sí aparece en la tabla (1 de cada 8). Poco probable no es imposible.'];
+  else if(sel.length===2){
+    L.ansMsg=['good','¡Correcto! Martina (O) y Diana (A) tienen grupos que nunca salen: Lucía siempre transmite Iᴮ, así que Elena solo puede ser AB o B.'];
+    completeRoom(3,'3.ª ley (distribución independiente): Alberto Iᴬi Dd forma 4 gametos (Iᴬ D, Iᴬ d, i D, i d) y Lucía IᴮIᴮ Dd forma 2 (Iᴮ D, Iᴮ d). Elena solo puede ser AB Rh+ (3/8), AB Rh− (1/8), B Rh+ (3/8) o B Rh− (1/8); nunca A ni O. Se descarta a Martina Oliva (O) y a Diana Violeta (A).',['martina','diana']);
+  }
+  else if(sel.length===0)L.ansMsg=['bad','Marca al menos una sospechosa. ¿Qué grupos sanguíneos no aparecen nunca en la simulación?'];
+  else L.ansMsg=['bad','Te falta alguna. Compara el grupo de cada sospechosa con los que salen en la tabla.'];
+  render();
+}
+
+/* =========================================================
+   SALA 5 · SALÓN (acusación)
+   ========================================================= */
+const REASONS=[
+  {v:'',t:'— elige la prueba —'},
+  {v:'r_alb',t:'Es albina: aa × AA solo da hijos Aa'},
+  {v:'r_O',t:'Es del grupo O: Elena solo puede ser AB o B'},
+  {v:'r_A',t:'Es del grupo A: Elena solo puede ser AB o B'},
+  {v:'r_rh',t:'Es Rh− y sus padres eran Rh+: imposible'},
+  {v:'r_ok',t:'Es compatible con todas las pruebas'}
+];
+const LAWS=[{v:'',t:'— ley —'},{v:'1',t:'1.ª ley'},{v:'2',t:'2.ª ley'},{v:'3',t:'3.ª ley'},{v:'0',t:'No se descarta'}];
+const CORR={sofia:['r_alb','1'],martina:['r_O','3'],diana:['r_A','3'],clara:['r_ok','0']};
+function sSel(key,list){return `<select class="sel" onchange="state.salon['${key}']=this.value;save()">${list.map(o=>`<option value="${o.v}" ${(state.salon[key]||'')===o.v?'selected':''}>${o.t}</option>`).join('')}</select>`;}
+function rSalon(){
+  let h=`<div class="scene"><div class="speaker"><div class="avatar" style="background:#5b4a3c">IR</div><div><b>Inés Robledo</b><span>Notaria</span></div></div>
+    <div class="dialog"><p>Detective, las cuatro jóvenes le esperan en el salón. Coloque todas sus pruebas sobre el árbol genealógico y diga, delante de todos, quién es Elena… y por qué no lo son las demás.</p></div></div>`;
+  h+=predBox('salon','Con todo lo que has descubierto, ¿quién crees que es Elena? ¿Qué te hizo cambiar (o mantener) tu primera idea?');
+  if(!state.pred.salon)return h+lockedTool();
+  if(state.solved&&!state.closed)return h+`<div class="card"><div class="fb good" style="font-size:1rem">⚖️ <b>Acusación aceptada.</b> Antes de cerrar el caso, explica con tus palabras cómo lo has resuelto. Tu explicación quedará guardada en el cuaderno.</div></div>`
+    +poe('salon','Clara Turquesa es la única sospechosa compatible con las tres pruebas: no albina, grupo B y Rh−. Martina mintió al confundir «poco probable» con «imposible».')
+    +`<div class="card" style="text-align:center"><button class="btn" onclick="closeCase()">🔒 Guardar mi explicación y cerrar el caso</button></div>`;
+  if(state.solved)return h+ending();
+  const s=state.salon;
+  h+=`<div class="card tool acc"><h3>⚖️ Herramienta: acusación justificada</h3>
+    <p class="hint">Revisa tu cuaderno y el árbol. Para cada sospechosa, elige la prueba clave y la ley de Mendel que la demuestra.</p>
+    <table><tr><th>Sospechosa</th><th>Prueba clave</th><th>Ley</th></tr>
+    ${SUSPECTS.map(x=>`<tr><td><div class="row" style="flex-wrap:nowrap">${avatar(x,30)}<span>${x.name}<br><small>${x.alb} · ${x.abo} · ${x.rh}</small></span></div></td><td>${sSel('r_'+x.id,REASONS)}</td><td>${sSel('l_'+x.id,LAWS)}</td></tr>`).join('')}</table>
+    <p class="qq" style="margin-top:14px">¿Quién es Elena?</p>${sSel('who',[{v:'',t:'— elige a la sospechosa —'},...SUSPECTS.map(x=>({v:x.id,t:x.name}))])}
+    <p class="qq" style="margin-top:14px">Pregunta final: «Clara tenía 1 posibilidad entre 8 de ser B Rh−. ¿Demuestra eso que es Elena?»</p>
+    ${sSel('prob',[{v:'',t:'— elige una respuesta —'},{v:'p1',t:'Sí: lo demuestra al 100 %'},{v:'p2',t:'No lo demuestra al 100 %, pero es la única sospechosa compatible con todas las pruebas'},{v:'p3',t:'No: 1/8 es tan poco probable que no puede ser ella'}])}
+    <p class="qq" style="margin-top:14px">Justifica tu acusación con tus propias palabras:</p>
+    <textarea oninput="state.salon.just=this.value;save()" placeholder="Elena es… porque…">${esc(s.just||'')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" onclick="accuse()">Presentar la acusación</button></div>
+    ${s.result?s.result.map(f=>`<div class="fb ${f[0]}">${f[1]}</div>`).join(''):''}</div>`;
+  return h;
+}
+function accuse(){
+  const s=state.salon, fb=[]; let ok=true;
+  const WHO={sofia:'Sofía es albina, y aa × AA solo da hijos Aa (1.ª ley). Ella no puede ser Elena.',
+             martina:'Martina es del grupo O. Lucía era IᴮIᴮ y siempre transmite Iᴮ: Elena no puede ser O.',
+             diana:'Diana es del grupo A. Lucía siempre transmite Iᴮ, así que Elena solo puede ser AB o B.'};
+  if(!s.who){ok=false;fb.push(['bad','Elige a quién acusas de ser Elena.']);}
+  else if(s.who!=='clara'){ok=false;fb.push(['bad','Tu acusación no se sostiene: '+WHO[s.who]]);}
+  else fb.push(['good','Has señalado a la sospechosa compatible con todas las pruebas.']);
+  SUSPECTS.forEach(x=>{
+    const r=s['r_'+x.id]||'', l=s['l_'+x.id]||'', c=CORR[x.id];
+    if(r!==c[0]){
+      ok=false;
+      if(x.id==='clara'&&r==='r_rh')fb.push(['bad','Clara: confundes <b>poco probable</b> con <b>imposible</b>. Alberto y Lucía eran Dd, y Dd × Dd da Rh− con probabilidad 1/4 (2.ª ley). Ser Rh− no la descarta.']);
+      else if(x.id!=='clara'&&r==='r_rh')fb.push(['bad',`${x.name} es Rh+: esa prueba no tiene nada que ver con ella. Y recuerda: ser Rh− no descarta a nadie.`]);
+      else if(x.id!=='clara'&&r==='r_ok')fb.push(['bad',`${x.name} no es compatible con todas las pruebas. Revisa su ficha en el cuaderno.`]);
+      else if(!r)fb.push(['bad',`${x.name}: falta elegir la prueba clave.`]);
+      else fb.push(['bad',`${x.name}: la prueba elegida no corresponde a su fenotipo (${x.alb.toLowerCase()} · ${x.abo} · ${x.rh}).`]);
+    } else if(l!==c[1]){
+      ok=false;
+      const LF={sofia:'Sofía: la prueba del albinismo se basa en la 1.ª ley (uniformidad): aa × AA → todos Aa.',
+                martina:'Martina: se demuestra con la tabla de gametos del laboratorio (3.ª ley, distribución independiente).',
+                diana:'Diana: se demuestra con la tabla de gametos del laboratorio (3.ª ley, distribución independiente).',
+                clara:'Clara: ninguna ley la descarta. Elige «No se descarta».'};
+      fb.push(['bad',LF[x.id]]);
+    } else fb.push(['good',`${x.name}: bien razonado.`]);
+  });
+  if(s.prob==='p2')fb.push(['good','Pregunta final: correcto. Una probabilidad no es una prueba definitiva, pero Clara es la única compatible con todas las pruebas.']);
+  else{ok=false;fb.push(['bad',s.prob==='p1'?'Pregunta final: 1/8 es una probabilidad, no una demostración. Lo que la señala es que es la única compatible con todas las pruebas.':s.prob==='p3'?'Pregunta final: cuidado, poco probable no es imposible. 1/8 es una posibilidad real.':'Responde a la pregunta final de probabilidad.']);}
+  if((s.just||'').trim().length<20){ok=false;fb.push(['bad','Escribe una justificación un poco más completa (al menos una o dos frases).']);}
+  s.result=fb;
+  if(ok){
+    state.solved=true;state.done.salon=true;
+    state.evidence.push({room:'Salón',text:'Acusación: Clara Turquesa es Elena. No es albina (compatible con la 1.ª ley), es B (compatible con la 3.ª ley) y Rh− (posible con probabilidad 1/4 por la 2.ª ley). Probabilidad conjunta: 1 × 1/2 × 1/4 = 1/8. Es la única compatible.'});
+    toast('⚖️ Acusación aceptada. Explica tu razonamiento para cerrar el caso.');
+  }
+  render();
+}
+function closeCase(){
+  if((state.expl.salon||'').trim().length<10){toast('Escribe tu explicación en «Lo explico así» antes de cerrar el caso.');return;}
+  state.closed=true;state.nbTab='pruebas';toast('🎉 ¡Caso resuelto! Tu explicación está guardada en el cuaderno.');render();window.scrollTo(0,0);
+}
+function ending(){
+  return `<div class="card ending"><h3>🎉 ¡Caso resuelto!</h3>
+    <div style="display:flex;justify-content:center;margin:12px 0">${avatar(SUSPECTS[3],70)}</div>
+    <p style="font-size:1.1rem"><b>Clara Turquesa es Elena Montalbán</b>, la nieta perdida de doña Elvira.</p>
+    <p>Martina Oliva mintió: acusó a Clara de ser «imposible» para quitársela de en medio y quedarse con la herencia. Pero <b>poco probable no es imposible</b>.</p>
+    <div class="doc" style="text-align:left;margin-top:14px"><h3>INFORME FINAL DEL DETECTIVE</h3>
+      <table><tr><th>Sospechosa</th><th>¿No albina?</th><th>¿Grupo AB o B?</th><th>Rh</th><th>¿Compatible?</th></tr>
+      <tr><td>Sofía Carmesí</td><td>No</td><td>No: A</td><td>Rh+</td><td>No</td></tr>
+      <tr><td>Martina Oliva</td><td>Sí</td><td>No: O</td><td>Rh+</td><td>No</td></tr>
+      <tr><td>Diana Violeta</td><td>Sí</td><td>No: A</td><td>Rh+</td><td>No</td></tr>
+      <tr><td><b>Clara Turquesa</b></td><td>Sí</td><td>Sí: B</td><td>Rh−</td><td><b>Sí, la única</b></td></tr></table>
+      <p>Probabilidad de que Alberto y Lucía tuvieran una hija como Clara: 1 (no albina) × ½ (grupo B) × ¼ (Rh−) = <b>1/8</b>.</p>
+      <p>Genotipo de Clara: <b>Aa · Iᴮi · dd</b>.</p></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" onclick="downloadNb()">⬇ Descargar mi cuaderno</button><button class="btn sec" onclick="openTree()">Ver el árbol</button></div></div>`;
+}
+
+const ROOM_FN={vestibulo:rVestibulo,biblioteca:rBiblioteca,despacho:rDespacho,laboratorio:rLaboratorio,salon:rSalon};
+
+/* =========================================================
+   CUADERNO DEL DETECTIVE
+   ========================================================= */
+
+function caracteresHTML(){
+  return `<div class="carac">
+  <h4>🔑 Ideas clave</h4>
+  <ul>
+    <li>Cada persona tiene <b>dos alelos</b> de cada gen: uno heredado del padre y otro de la madre.</li>
+    <li>En cada gameto (óvulo o espermatozoide) solo va <b>uno</b> de esos dos alelos, elegido al azar.</li>
+    <li><b>Homocigoto</b>: dos alelos iguales (AA, aa). <b>Heterocigoto</b>: dos alelos distintos (Aa).</li>
+    <li>Un fenotipo <b>recesivo</b> te da el genotipo seguro (aa, dd, ii). Uno <b>dominante</b> solo te asegura un alelo: se escribe con _ (A_, D_).</li>
+    <li>Si un hijo muestra un carácter recesivo, <b>cada uno de sus padres</b> le dio un alelo recesivo.</li>
+  </ul>
+  <h4>1. Albinismo · dominancia completa</h4>
+  <p>El alelo <b>A</b> (pigmentación) domina sobre <b>a</b> (albinismo). Basta un alelo A para fabricar pigmento.</p>
+  <table class="traits"><tr><th>Genotipo</th><th>Fenotipo</th></tr>
+    <tr><td>AA</td><td>No albino</td></tr><tr><td>Aa</td><td>No albino (<b>portador</b>)</td></tr><tr><td>aa</td><td>Albino</td></tr></table>
+  <h4>2. Factor Rh · dominancia completa</h4>
+  <p>El alelo <b>D</b> (Rh+) domina sobre <b>d</b> (Rh−). Dos padres Rh+ heterocigotos (Dd) pueden tener hijos Rh−.</p>
+  <table class="traits"><tr><th>Genotipo</th><th>Fenotipo</th></tr>
+    <tr><td>DD</td><td>Rh+</td></tr><tr><td>Dd</td><td>Rh+</td></tr><tr><td>dd</td><td>Rh−</td></tr></table>
+  <h4>3. Grupo sanguíneo ABO · alelos múltiples y codominancia</h4>
+  <p><b>Alelos múltiples:</b> en la población existen <b>tres alelos</b> de este gen (Iᴬ, Iᴮ e i), pero cada persona solo tiene <b>dos</b> de ellos. Por eso hay 6 genotipos posibles y 4 grupos.</p>
+  <p><b>Codominancia:</b> Iᴬ e Iᴮ son igual de fuertes. Si una persona tiene los dos (IᴬIᴮ), <b>se expresan ambos a la vez</b>: sus glóbulos rojos llevan los antígenos A y B, y es del grupo <b>AB</b>. No es una mezcla ni un grupo intermedio: aparecen los dos caracteres completos.</p>
+  <p><b>Dominancia sobre i:</b> tanto Iᴬ como Iᴮ dominan sobre i. El alelo i solo se nota en homocigosis (ii = grupo O).</p>
+  <table class="traits"><tr><th>Genotipo</th><th>Grupo</th><th>Por qué</th></tr>
+    <tr><td>IᴬIᴬ · Iᴬi</td><td>A</td><td>Iᴬ domina sobre i</td></tr>
+    <tr><td>IᴮIᴮ · Iᴮi</td><td>B</td><td>Iᴮ domina sobre i</td></tr>
+    <tr><td>IᴬIᴮ</td><td>AB</td><td>Codominancia: se expresan los dos</td></tr>
+    <tr><td>ii</td><td>O</td><td>Recesivo: solo en homocigosis</td></tr></table>
+  <p class="tip">💡 Ejemplo: una persona AB (IᴬIᴮ) nunca puede dar el alelo i a sus hijos, porque no lo tiene.</p>
+  </div>`;
+}
+function renderNotebook(){
+  const tab=state.nbTab||'pruebas';
+  const tabs=[['pruebas','🔎 Pruebas'],['sospechosas','🕵️ Sospechosas'],['familia','👪 Familia'],['caracteres','🧬 Caracteres'],['notas','✏️ Notas']];
+  let body='';
+  if(tab==='pruebas'){
+    body=state.evidence.length?state.evidence.map((e,i)=>`<div class="ev"><b>Prueba ${i+1} · ${e.room}</b><br>${e.text}</div>`).join(''):'<p class="empty">Aún no has reunido pruebas. Experimenta en cada sala para conseguirlas.</p>';
+    const preds=ROOMS.filter(r=>state.pred[r.id]);
+    if(preds.length)body+=`<h3 style="margin-top:14px;font-size:1rem">Mis predicciones y explicaciones</h3>`+preds.map(r=>`<div class="ev"><b>${r.name}</b><div class="pr">Predicción: ${esc(state.pred[r.id])}</div>${state.expl[r.id]?`<div>Explicación: ${esc(state.expl[r.id])}</div>`:''}</div>`).join('');
+    body+=`<div class="row" style="margin-top:10px"><button class="btn sec" onclick="downloadNb()">⬇ Descargar cuaderno</button><button class="btn sec" onclick="window.print()">🖨 Imprimir</button></div>`;
+  }
+  if(tab==='sospechosas'){
+    body='<p style="font-size:.85rem;color:var(--muted);margin:0">Solo ves el fenotipo. Deduce lo que puedas del genotipo (usa _ para el alelo desconocido).</p>'+SUSPECTS.map(s=>{
+      const out=state.discarded[s.id], win=state.closed&&s.id==='clara';
+      const g=s.geno, rev=state.sRev[s.id];
+      const genoTxt=win?'Aa · Iᴮi · dd':(rev?`${g.alb} · ${g.abo} · ${g.rh}`:'? · ? · ?');
+      return `<div class="scard ${out?'out':''}">${out?'<span class="stampx">DESCARTADA</span>':''}${win?'<span class="stampx win">ES ELENA</span>':''}
+        <div class="hd">${avatar(s)}<div><b class="nmx">${s.name}</b><br><small>25 años</small></div></div>
+        <div class="ph">Fenotipo: <b>${s.alb} · Grupo ${s.abo} · ${s.rh}</b></div>
+        <div class="ph">Genotipo: <span class="geno">${genoTxt}</span></div>
+        ${rev||win?'':`<div class="ded">Deducir:
+          <select id="sd_alb_${s.id}"><option>?</option><option>A_</option><option>aa</option></select>
+          <select id="sd_abo_${s.id}"><option>?</option><option>Iᴬ_</option><option>Iᴮ_</option><option>IᴬIᴮ</option><option>ii</option></select>
+          <select id="sd_rh_${s.id}"><option>?</option><option>D_</option><option>dd</option></select>
+          <button class="btn sec" style="padding:3px 8px" onclick="checkSusp('${s.id}')">✓</button></div>`}
+        <div class="bio">${s.bio}</div>${out?`<div class="reason">✗ ${out}</div>`:''}</div>`;}).join('');
+  }
+  if(tab==='familia'){
+    const err=treeErrors();
+    body=`<p style="font-size:.85rem;color:var(--muted);margin:0">Archivo familiar: historiales médicos. Los genotipos se rellenan desde el árbol.</p>
+      <button class="btn" style="margin:8px 0" onclick="openTree()">🌳 Abrir el árbol genealógico</button>`+
+      Object.entries(PEOPLE).map(([pid,p])=>{
+        const t=state.tree[pid];const all=['alb','abo','rh'].every(l=>p.exp[l].includes(t[l]));
+        const hasErr=err[pid]&&Object.keys(err[pid]).length;
+        const albTxt=pid==='lucia'&&state.done.biblioteca?'No albina · <b>no portadora</b> (informe 2001)':PHENO_TXT.alb[p.pheno.alb];
+        return `<div class="pcard"><b>${p.name}</b> · <small>${p.rel}</small><br>${albTxt} · Grupo ${p.pheno.abo} · ${PHENO_TXT.rh[p.pheno.rh]}<br>
+          Genotipo en el árbol: <span class="geno" style="font-family:'Courier New',monospace;font-weight:700">${t.alb} · ${t.abo} · ${t.rh}</span> ${all?'<span class="ok">✓ deducido</span>':''}${hasErr?' <span style="color:var(--red);font-weight:700">⚠ revisa</span>':''}
+          ${all||state.solved?`<div style="font-size:.82rem;color:var(--muted);margin-top:3px">💡 ${p.why}</div>`:''}</div>`;}).join('');
+  }
+  if(tab==='caracteres')body='<p style="font-size:.85rem;color:var(--muted);margin:0">Resumen de los caracteres del caso y de cómo se heredan.</p>'+caracteresHTML();
+  if(tab==='notas'){
+    body=`<p style="font-size:.85rem;color:var(--muted);margin:0 0 6px">Apuntes libres del detective.</p><textarea oninput="state.notes=this.value;save()" placeholder="Escribe aquí tus pistas, dudas y razonamientos…">${esc(state.notes)}</textarea>`;
+  }
+  $('#notebook').innerHTML=`<div class="nb"><h2>📓 Cuaderno del detective</h2>
+    <div class="tabs">${tabs.map(t=>`<button class="tab ${tab===t[0]?'on':''}" onclick="state.nbTab='${t[0]}';renderNotebook();save()">${t[1]}</button>`).join('')}</div>${body}</div>`;
+}
+function checkSusp(id){
+  const s=SUSPECTS.find(x=>x.id===id);
+  const v={alb:$('#sd_alb_'+id).value,abo:$('#sd_abo_'+id).value,rh:$('#sd_rh_'+id).value};
+  const wrong=['alb','abo','rh'].filter(l=>v[l]!==s.geno[l]);
+  if(!wrong.length){state.sRev[id]=true;toast('Genotipo deducido para '+s.name+'.');render();}
+  else toast('Revisa: '+wrong.map(l=>LOCI[l].label.toLowerCase()).join(', ')+'. Recuerda que un fenotipo dominante solo te da un alelo seguro.');
+}
+function toggleNb(){$('#notebook').classList.toggle('open');}
+function downloadNb(){
+  let t='CUADERNO DEL DETECTIVE · La herencia de los Montalbán\n\n';
+  ROOMS.forEach(r=>{if(state.pred[r.id]||state.expl[r.id])t+=`== ${r.name} (${r.law}) ==\nPredicción: ${state.pred[r.id]||''}\nExplicación: ${state.expl[r.id]||''}\n\n`;});
+  t+='== PRUEBAS ==\n'+(state.evidence.map((e,i)=>`${i+1}. [${e.room}] ${e.text}`).join('\n')||'(ninguna)')+'\n\n';
+  t+='== SOSPECHOSAS DESCARTADAS ==\n'+(Object.entries(state.discarded).map(([k,v])=>`- ${SNAME[k]}: ${v}`).join('\n')||'(ninguna)')+'\n\n';
+  t+='== ÁRBOL GENEALÓGICO ==\n'+Object.entries(PEOPLE).map(([p,o])=>`- ${o.name}: ${state.tree[p].alb} · ${state.tree[p].abo} · ${state.tree[p].rh}`).join('\n')+'\n\n';
+  if(state.salon.just)t+='== JUSTIFICACIÓN DE LA ACUSACIÓN ==\n'+state.salon.just+'\n\n';
+  if(state.notes)t+='== NOTAS ==\n'+state.notes+'\n';
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='cuaderno_detective_montalban.txt';document.body.appendChild(a);a.click();a.remove();}
+  catch(e){toast('No se pudo descargar. Usa «Imprimir» en su lugar.');}
+}
+
+/* =========================================================
+   ÁRBOL GENEALÓGICO EDITABLE
+   ========================================================= */
+function compatible(cs,ps1,ps2){
+  for(const c of cs)for(const g1 of ps1)for(const g2 of ps2)for(const a of g1)for(const b of g2)if(norm(a+b)===norm(c))return true;
+  return false;
+}
+function treeErrors(){
+  const err={};const add=(p,l,m)=>{err[p]=err[p]||{};if(!err[p][l])err[p][l]=m;};
+  for(const pid in PEOPLE)for(const l in LOCI){
+    const k=state.tree[pid][l];if(k==='?')continue;
+    if(!LOCI[l].opts[k].some(g=>phen(l,g)===PEOPLE[pid].pheno[l]))add(pid,l,'No encaja con su fenotipo');
+    else if(pid==='lucia'&&l==='alb'&&state.done.biblioteca&&k!=='AA')add(pid,l,'El informe de 2001 dice que no es portadora');
+  }
+  for(const pid of ['alberto','lucia']){
+    const [f,m]=PEOPLE[pid].parents;
+    for(const l in LOCI){
+      const kc=state.tree[pid][l],kf=state.tree[f][l],km=state.tree[m][l];
+      if([kc,kf,km].filter(k=>k!=='?').length<2)continue;
+      if(!compatible(LOCI[l].opts[kc],LOCI[l].opts[kf],LOCI[l].opts[km])){
+        if(kc!=='?')add(pid,l,'Imposible con los genotipos de sus padres');
+        if(kf!=='?')add(f,l,'Imposible con el genotipo de su hijo');
+        if(km!=='?')add(m,l,'Imposible con el genotipo de su hijo/a');
+      }
+    }
+  }
+  return err;
+}
+const POS={ramiro:[10,10],elvira:[195,10],tomas:[400,10],carmen:[585,10],alberto:[102,205],lucia:[492,205]};
+let treeChecked=false;
+function renderTree(){
+  const err=treeErrors();
+  const node=(pid)=>{
+    const p=PEOPLE[pid],[x,y]=POS[pid];
+    const albTxt=pid==='lucia'&&state.done.biblioteca?'No albina (no portadora)':PHENO_TXT.alb[p.pheno.alb];
+    return `<div class="tnode" style="left:${x}px;top:${y}px"><div class="tn">${p.name}</div><div class="tr">${p.rel}</div>
+      <div class="tp">${albTxt} · ${p.pheno.abo} · ${PHENO_TXT.rh[p.pheno.rh]}</div>
+      <div class="gl">${Object.keys(LOCI).map(l=>{
+        const k=state.tree[pid][l], e=err[pid]&&err[pid][l];
+        const okk=treeChecked&&!e&&p.exp[l].includes(k);
+        return `<span>${LOCI[l].label}</span><select class="${e?'err':''} ${okk?'okk':''}" title="${e||''}" onchange="setGene('${pid}','${l}',this.value)">${Object.keys(LOCI[l].opts).map(o=>`<option ${k===o?'selected':''}>${o}</option>`).join('')}</select>`;}).join('')}</div></div>`;
+  };
+  let elena='Genotipo: ?<br>Fenotipo: ?';
+  if(state.done.biblioteca)elena='Albinismo: no albina (Aa)';
+  if(state.done.laboratorio)elena='No albina (Aa)<br>AB o B · Rh+ o Rh−<br>IᴬIᴮ o Iᴮi · D_ o dd';
+  if(state.closed)elena='Aa · Iᴮi · dd<br><b style="color:var(--turquesa)">= Clara Turquesa</b>';
+  $('#tree').innerHTML=`<svg width="760" height="560" viewBox="0 0 760 560"><g stroke="#8a7a66" stroke-width="2" fill="none">
+      <path d="M175 85 H195 M185 85 V205"/><path d="M565 85 H585 M575 85 V205"/>
+      <path d="M267 280 H492 M380 280 V400"/></g></svg>
+    ${Object.keys(POS).map(node).join('')}
+    <div class="tnode elena" style="left:297px;top:400px"><div class="tn">Elena, la nieta perdida</div><div class="tr">Hija de Alberto y Lucía</div><div class="tp">${elena}</div></div>`;
+  const msgs=[];for(const p in err)for(const l in err[p])msgs.push(`${PEOPLE[p].name} · ${LOCI[l].label}: ${err[p][l]}`);
+  let m=msgs.length?`<ul>${msgs.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+  if(treeChecked){
+    let n=0;for(const p in PEOPLE)for(const l in LOCI)if(PEOPLE[p].exp[l].includes(state.tree[p][l])&&!(err[p]&&err[p][l]))n++;
+    m+=`<div class="fb ${n===18?'good':'info'}">Has deducido correctamente <b>${n} de 18</b> genotipos (en verde). ${n===18?'¡Árbol completo!':'Recuerda usar _ cuando un alelo no se puede saber.'}</div>`;
+  }
+  $('#treeMsg').innerHTML=m;
+}
+function setGene(pid,l,v){state.tree[pid][l]=v;treeChecked=false;render();renderTree();}
+function checkTree(){treeChecked=true;renderTree();}
+function openTree(){$('#treeModal').classList.remove('hidden');renderTree();}
+function closeTree(){$('#treeModal').classList.add('hidden');treeChecked=false;}
+
+function resetGame(){
+  if(!window.confirm('¿Seguro que quieres borrar todo el progreso y empezar de nuevo?'))return;
+  state=fresh();selChip=null;render();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTree();});
+
+render();
+</script>
+</body>
+</html>
